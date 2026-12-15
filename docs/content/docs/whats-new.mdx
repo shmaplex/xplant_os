@@ -13,6 +13,8 @@ Changes to the v1 API are additive or clearly flagged here. Each endpoint's page
 
 **Deleting records.** Delete a plant or explant, or up to 200 at a time, and move an explant to another plant. See [Cleaning up records](/docs/guides/cleaning-up-records).
 
+**A deleted plant's id is no longer accepted as a filter.** [List culture line prices](/docs/api/commerce/list-culture-line-prices), [List price changes](/docs/api/commerce/list-price-events) and [Get sell-through](/docs/api/commerce/get-sell-through) now answer `404 NOT_FOUND` when `plant_id` names a deleted plant. Before, the id was accepted. See [Cleaning up records](/docs/guides/cleaning-up-records#delete-one-record).
+
 **Lab members.** [List members](/docs/api/members/list-members) with their roles (no email addresses), under the new `read:members` scope. See [Lab members](/docs/guides/lab-members).
 
 **Crosses and explant types.** New endpoints for crosses and their progeny, and a list of explant types. See the Crosses section of the API reference.
