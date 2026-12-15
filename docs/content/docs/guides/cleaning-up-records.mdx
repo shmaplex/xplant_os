@@ -18,6 +18,8 @@ The body is optional. `reason` is up to the length the field allows, is kept in 
 
 A deleted record is kept, marked deleted, with who deleted it and the reason, and a deletion entry is added to its history. It no longer appears in lists or lookups, and asking for it again answers `404`. A deleted plant's photos are kept. The answer is the `id` and `deleted_at`.
 
+The same holds when a deleted plant's id is used as a filter. [List culture line prices](/docs/api/commerce/list-culture-line-prices), [List price changes](/docs/api/commerce/list-price-events) and [Get sell-through](/docs/api/commerce/get-sell-through) answer `404 NOT_FOUND` when `plant_id` names a deleted plant, exactly as they do for an id that is not in the workspace.
+
 Any other field in the body is refused with `422 VALIDATION_ERROR`.
 
 ## A plant with live explants
