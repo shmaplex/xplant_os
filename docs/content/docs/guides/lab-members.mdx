@@ -1,0 +1,48 @@
+---
+title: Lab members
+description: List the people in a lab with their roles, so a script can assign work.
+---
+
+**Scope:** `read:members`. **Endpoint:** [List workspace members](/docs/api/members/list-members).
+
+```bash tab="curl" tab-group="lang"
+curl https://app.xplantpro.com/api/v1/members \
+  -H "Authorization: Bearer $XPLANT_API_KEY"
+```
+
+```python tab="Python" tab-group="lang"
+import os
+import requests
+
+resp = requests.get(
+    "https://app.xplantpro.com/api/v1/members",
+    headers={"Authorization": f"Bearer {os.environ['XPLANT_API_KEY']}"},
+    timeout=10,
+)
+members = resp.json()["data"]
+```
+
+```json
+{
+  "ok": true,
+  "data": [
+    { "user_id": "0d7e4b9a-6f21-4c3e-8a5b-2e9f1c7d4a60", "display_name": "Lab manager", "role": "manager", "status": "active" },
+    { "user_id": "6a2b9c1d-3e4f-4a5b-9c6d-7e8f9a0b1c2d", "display_name": "Bench technician", "role": "member", "status": "active" }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `user_id` | The member's id. Send it as `assigned_to` when you [create or update a task](/docs/guides/sync-tasks). |
+| `display_name` | The name the member set in xPlant, or `null` when they have not set one. A username is never used in its place. |
+| `role` | `owner`, `admin`, `manager`, `member`, `viewer` or `guest`. |
+| `status` | Always `active`. |
+
+## What is not here
+
+- **No email addresses**, ever.
+- **Only people who can be assigned work**: invited people who have not joined yet and suspended members are not listed.
+- The list is not paged. A lab's roster is bounded by its seats.
+
+`read:members` is separate from `read:workspace`, so a connection that only needs the lab's settings does not see the roster. Grant it only to the integration that assigns tasks. See [Scopes](/docs/scopes).

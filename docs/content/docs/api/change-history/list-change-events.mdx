@@ -14,7 +14,7 @@ Use it to keep your own system in step with xPlant without downloading everythin
 
 Several events can share one `created_at` — a batch import records many at once. The cursor keeps them in a fixed order, so a walk neither skips nor repeats one; still walk a `since` window to its last page before you move `since` forward, and skip any `id` you already hold.
 
-The history is written by work done in xPlant. Transfers and stage moves recorded through this API's own endpoints do not add events here; their responses already carry what was saved.
+Transfers and stage moves add `transfer` and `stage_change` events here whether they were recorded in the app or through this API. Writing an event is best effort: the transfer or stage move is saved even if its event could not be, so treat the history as a feed of changes rather than the record of them, and read the plant or explant itself when an exact state matters.
 
 See also: [Pull change history](/docs/guides/change-history).
 

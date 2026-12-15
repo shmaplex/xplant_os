@@ -5,6 +5,26 @@ description: Recent changes to the xPlant API and the JavaScript SDK, newest fir
 
 Changes to the v1 API are additive or clearly flagged here. Each endpoint's page always reflects the API as it runs in production.
 
+## December 15, 2026
+
+**Media links.** Record an explant on a medium with per-medium vessel and plantlet counts, growth-regulator concentration, next work date and your own fields: [list](/docs/api/explants/list-explant-media-links), [create](/docs/api/explants/create-explant-media-link), [update](/docs/api/explants/update-explant-media-link) and [remove](/docs/api/explants/remove-explant-media-link). See [Record a culture line on a medium](/docs/guides/media-links).
+
+**Custom field definitions.** [List](/docs/api/custom-fields/list-custom-field-definitions) and [add](/docs/api/custom-fields/create-custom-field-definition) the fields your lab keeps on plants, explants, transfers, contaminations, media batches and media links. See [Custom fields](/docs/guides/custom-fields).
+
+**Deleting records.** Delete a plant or explant, or up to 200 at a time, and move an explant to another plant. See [Cleaning up records](/docs/guides/cleaning-up-records).
+
+**Lab members.** [List members](/docs/api/members/list-members) with their roles (no email addresses), under the new `read:members` scope. See [Lab members](/docs/guides/lab-members).
+
+**Crosses and explant types.** New endpoints for crosses and their progeny, and a list of explant types. See the Crosses section of the API reference.
+
+**Webhooks.** Set up signed deliveries of plant and explant events in xPlant. See [Webhooks](/docs/guides/webhooks).
+
+**Transfers and stage moves appear in change history** whether recorded in xPlant or through the API. See [Pull change history](/docs/guides/change-history).
+
+**Unknown fields are refused** by name with `422 VALIDATION_ERROR`. See [Requests and responses](/docs/requests-and-responses#unknown-fields-are-refused).
+
+**SDK.** SDK 0.7.0 does not cover these endpoints yet. Use the fetch examples on each page.
+
 ## September 26, 2026
 
 **Close SOP runs from the API.** [Complete an SOP run](/docs/api/sops/complete-sop-run) ends a run as `completed`, `failed` or `cancelled`, exactly as closing it in xPlant does. A `failed` run raises the same deviation alert. See [Run an SOP from a bench station](/docs/guides/sop-runs#4-close-the-run).

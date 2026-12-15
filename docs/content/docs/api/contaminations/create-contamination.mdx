@@ -188,7 +188,7 @@ contamination = body["data"]
 | `404` | `NOT_FOUND` | `plant_id` or `explant_id` names no plant or explant in the key's workspace; `error` says which. |
 | `409` | `IDEMPOTENCY_IN_FLIGHT` | A request with this `Idempotency-Key` is still being processed; retry after `Retry-After` seconds. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
-| `422` | `VALIDATION_ERROR` | A field failed validation. `error` names the first one, for example `title: title is required`. |
+| `422` | `VALIDATION_ERROR` | A field failed validation, or the body carries a field this operation does not take. `error` names the first problem, for example `title: title is required` or `Unrecognized key(s) in object: 'titel'`. |
 | `422` | `VALIDATION_ERROR` | `custom_fields` names a field your lab has not defined, or gives a field a value of the wrong kind. `error` names the field. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `CONTAMINATION_CREATE_FAILED` | The log could not be saved, and nothing was kept. Retry with the same `Idempotency-Key`. |

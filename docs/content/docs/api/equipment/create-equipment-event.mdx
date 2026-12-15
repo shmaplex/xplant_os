@@ -155,7 +155,7 @@ event = body["data"]
 | `404` | `NOT_FOUND` | The equipment, or a use's `subject_id`, is not in the key's workspace. |
 | `409` | `IDEMPOTENCY_IN_FLIGHT` | A request with this `Idempotency-Key` is still being processed; retry after `Retry-After` seconds. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
-| `422` | `VALIDATION_ERROR` | A field failed validation. `error` names the first one, for example `title: title is required`. |
+| `422` | `VALIDATION_ERROR` | A field failed validation, or the body carries a field this operation does not take. `error` names the first problem, for example `title: title is required` or `Unrecognized key(s) in object: 'titel'`. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `FEATURE_CHECK_FAILED` | Your plan could not be checked. Retry later. |
 | `500` | `EQUIPMENT_EVENT_CREATE_FAILED` | The event could not be saved. Retry with the same `Idempotency-Key`. |

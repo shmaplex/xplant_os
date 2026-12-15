@@ -68,6 +68,8 @@ transfers = body["data"]
 | `notes` | string \| null | Yes | — |
 | `created_at` | string \| null | Yes | — |
 | `custom_fields` | object | Yes | Your lab's own fields on this transfer, keyed by field key. Always an object: `{}` when none were filled in, and always `{}` on a plant transfer. |
+| `plantlet_count` | integer \| null | Yes | Plantlets counted at the transfer. Null when none was recorded, and always on a plant transfer. |
+| `observed_vessel_count` | integer \| null | Yes | Vessels counted at the transfer. Null when none was recorded, and always on a plant transfer. |
 
 ```json title="Response"
 {
@@ -87,7 +89,9 @@ transfers = body["data"]
       "custom_fields": {
         "vessel_lot": "LOT-2291",
         "hood": "Hood 2"
-      }
+      },
+      "plantlet_count": 48,
+      "observed_vessel_count": 12
     }
   ]
 }

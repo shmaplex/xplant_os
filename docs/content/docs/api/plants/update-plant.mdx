@@ -8,7 +8,7 @@ endpoint: {"method":"PATCH","path":"/api/v1/plants/{id}","scopes":["write:plants
 
 `custom_fields` changes only the keys you name: the plant's other values stay as they are, and `null` clears a field.
 
-A key can change the plants its owner created. Changing a teammate's plant needs the key's owner to be a manager or owner of the lab.
+A key can change the plants its owner created. Changing a teammate's plant needs the key's owner to be a manager or above in the lab (a manager, admin or owner).
 
 ## Path parameters
 
@@ -92,6 +92,12 @@ plant = body["data"]
 | `created_at` | string \| null | Yes | ISO 8601 timestamp. |
 | `external_id` | string \| null | Yes | Your own identifier for the plant, exactly as it was given, or null when it has none. |
 | `custom_fields` | object | Yes | The lab's own fields for this record, keyed by each field's key as set up in the lab's settings. Values are text, numbers, `true` or `false`, or dates written as `YYYY-MM-DD`; a field left blank is absent or `null`. Empty when the lab has set up no fields. |
+| `common_name` | string \| null | Yes | The plant's common name as written, or null when none was given. |
+| `genus` | string \| null | Yes | — |
+| `family` | string \| null | Yes | — |
+| `cultivar` | string \| null | Yes | — |
+| `source` | string \| null | Yes | Where the plant came from, in the lab's own words. |
+| `notes` | string \| null | Yes | The plant's notes. |
 
 ```json title="Response"
 {
@@ -107,7 +113,13 @@ plant = body["data"]
     "custom_fields": {
       "mother_stock_tray": "B4",
       "weeks_in_culture": 13
-    }
+    },
+    "common_name": "Zebra Alocasia",
+    "genus": "Alocasia",
+    "family": "Araceae",
+    "cultivar": null,
+    "source": "Mother block, bench 3",
+    "notes": null
   }
 }
 ```
@@ -128,10 +140,10 @@ plant = body["data"]
 | `402` | `PAID_PLAN_REQUIRED` | The workspace's plan does not include the API. The full API is included with xPlant+ Teams and Enterprise; on Hobby and Pro Lab, keys can connect devices only. |
 | `403` | `FORBIDDEN` | The key lacks a scope this operation requires, or its owner's current role in the workspace cannot use it — a key never does more than its owner can in xPlant. `error` names the scope, and for a role, the role it needs. |
 | `403` | `DEVICE_TOKEN_NOT_ACCEPTED` | A device token was sent; this operation needs a workspace API key. |
-| `403` | `PLANT_WRITE_FORBIDDEN` | The plant was created by someone else, and the key's owner is not a manager or owner of the lab. |
+| `403` | `PLANT_WRITE_FORBIDDEN` | The plant was created by someone else, and the key's owner is not a manager or above in the lab (a manager, admin or owner). |
 | `404` | `NOT_FOUND` | No record with this id exists in the key's workspace. |
 | `409` | `DUPLICATE_ENTRY` | Another plant in the workspace already uses this `external_id`, including one that has been deleted. |
-| `422` | `VALIDATION_ERROR` | A field failed validation. `error` names the first one, for example `title: title is required`. |
+| `422` | `VALIDATION_ERROR` | A field failed validation, or the body carries a field this operation does not take. `error` names the first problem, for example `title: title is required` or `Unrecognized key(s) in object: 'titel'`. |
 | `422` | `VALIDATION_ERROR` | `custom_fields` names a field the lab has not set up, gives a field a value that does not fit it, or totals more than 10,000 bytes. `error` names the field. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `PLANT_UPDATE_FAILED` | The change could not be saved. Retry later. |

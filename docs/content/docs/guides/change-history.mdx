@@ -7,6 +7,10 @@ description: Mirror every plant and explant edit into your own database, increme
 
 Every change to a plant or explant is kept as an event: edits, transfers, stage changes, contamination records, observations and printed labels. Reading them incrementally is the cheapest way to keep a copy of your lab's records in a warehouse, a spreadsheet or another system.
 
+## Transfers and stage moves are in the feed
+
+A transfer or a stage move adds a `transfer` or `stage_change` event whether it was recorded in xPlant or through the API ([Record transfers and stages](/docs/guides/transfers-and-stages)). Writing the event is best effort: the transfer or stage move is saved even if its event could not be, so treat the feed as a feed of changes and not as the record itself. To be told as they happen instead of polling, see [Webhooks](/docs/guides/webhooks).
+
 ## How it works
 
 - `entity` is required: `plant` or `explant`. They're separate histories, so pull each one on its own.

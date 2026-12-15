@@ -1,0 +1,11 @@
+{
+  "title": "Crosses",
+  "pages": [
+    "list-crosses",
+    "create-cross",
+    "get-cross",
+    "update-cross",
+    "link-cross-progeny",
+    "unlink-cross-progeny"
+  ]
+}

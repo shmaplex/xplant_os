@@ -62,6 +62,12 @@ plants = body["data"]
 | `created_at` | string \| null | Yes | ISO 8601 timestamp. |
 | `external_id` | string \| null | Yes | Your own identifier for the plant, exactly as it was given, or null when it has none. |
 | `custom_fields` | object | Yes | The lab's own fields for this record, keyed by each field's key as set up in the lab's settings. Values are text, numbers, `true` or `false`, or dates written as `YYYY-MM-DD`; a field left blank is absent or `null`. Empty when the lab has set up no fields. |
+| `common_name` | string \| null | Yes | The plant's common name as written, or null when none was given. |
+| `genus` | string \| null | Yes | — |
+| `family` | string \| null | Yes | — |
+| `cultivar` | string \| null | Yes | — |
+| `source` | string \| null | Yes | Where the plant came from, in the lab's own words. |
+| `notes` | string \| null | Yes | The plant's notes. |
 
 ```json title="Response"
 {
@@ -78,7 +84,13 @@ plants = body["data"]
       "custom_fields": {
         "mother_stock_tray": "B4",
         "weeks_in_culture": 12
-      }
+      },
+      "common_name": "Zebra Alocasia",
+      "genus": "Alocasia",
+      "family": "Araceae",
+      "cultivar": null,
+      "source": "Mother block, bench 3",
+      "notes": null
     }
   ]
 }
