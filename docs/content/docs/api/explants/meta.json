@@ -1,9 +1,16 @@
 {
   "title": "Explants",
   "pages": [
+    "list-explant-types",
     "list-explants",
     "create-explant",
     "get-explant",
-    "update-explant"
+    "update-explant",
+    "delete-explant",
+    "list-explant-media-links",
+    "create-explant-media-link",
+    "update-explant-media-link",
+    "remove-explant-media-link",
+    "bulk-delete-explants"
   ]
 }

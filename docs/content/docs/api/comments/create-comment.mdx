@@ -187,7 +187,7 @@ comment = body["data"]
 | `409` | `IDEMPOTENCY_IN_FLIGHT` | A request with this `Idempotency-Key` is still being processed; retry after `Retry-After` seconds. |
 | `409` | `CONFLICT` | The task's discussion is locked. Only the task's creator or a lab manager can comment. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
-| `422` | `VALIDATION_ERROR` | A field failed validation. `error` names the first one, for example `title: title is required`. |
+| `422` | `VALIDATION_ERROR` | A field failed validation, or the body carries a field this operation does not take. `error` names the first problem, for example `title: title is required` or `Unrecognized key(s) in object: 'titel'`. |
 | `422` | `VALIDATION_ERROR` | A mentioned user is not an active member of the workspace, or a linked record is not in it. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `COMMENT_CREATE_FAILED` | The comment could not be saved. Retry with the same `Idempotency-Key`. |

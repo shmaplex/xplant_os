@@ -51,6 +51,10 @@ Every response, from every endpoint, has the same outer shape.
 
 See [Errors](/docs/errors) for every code.
 
+## Unknown fields are refused
+
+Request bodies are strict. A field the endpoint does not know, such as `titel` for `title`, is not ignored: the whole request is refused with `422 VALIDATION_ERROR` and nothing is saved. `error` names the field, for example `Unrecognized key(s) in object: 'titel'`. Match on `code`, not on that wording. A body that is not valid JSON answers `400 VALIDATION_ERROR`.
+
 ## Reading responses safely
 
 ```js tab="JavaScript" tab-group="lang"

@@ -38,6 +38,9 @@ const GROUPS = [
   { slug: "account", title: "Account", tags: ["Account"] },
   { slug: "plants", title: "Plants", tags: ["Plants"] },
   { slug: "explants", title: "Explants", tags: ["Explants"] },
+  { slug: "custom-fields", title: "Custom fields", tags: ["Custom field definitions"] },
+  { slug: "members", title: "Members", tags: ["Members"] },
+  { slug: "crosses", title: "Crosses", tags: ["Crosses"] },
   { slug: "transfers-and-stages", title: "Transfers and stages", tags: ["Transfers", "Stages"] },
   { slug: "change-history", title: "Change history", tags: ["Change history"] },
   { slug: "contaminations", title: "Contaminations", tags: ["Contamination"] },
@@ -715,7 +718,7 @@ files.set(
 //
 // Minimum role and plan per scope, as the API enforces them. The spec's
 // x-scopes doesn't carry these yet; when it does, read them from there.
-const MANAGER_SCOPES = new Set(["read:pricing", "read:commerce", "write:demand"]);
+const MANAGER_SCOPES = new Set(["read:pricing", "read:commerce", "write:demand", "write:custom_fields"]);
 const DEVICE_PLAN_SCOPES = new Set(["read:devices", "write:devices", "write:sensor_readings", "write:device_events"]);
 const minRole = (s) => s.minRole ?? (MANAGER_SCOPES.has(s.id) ? "`manager`" : s.id.startsWith("write:") ? "`member`" : "Any member");
 const plansFor = (s) => s.plans ?? (DEVICE_PLAN_SCOPES.has(s.id) ? "All paid plans" : "Teams, Enterprise");

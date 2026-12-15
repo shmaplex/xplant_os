@@ -9,6 +9,11 @@
     "label-scanning",
     "sensors-and-devices",
     "equipment-events",
-    "change-history"
+    "change-history",
+    "media-links",
+    "custom-fields",
+    "cleaning-up-records",
+    "lab-members",
+    "webhooks"
   ]
 }

@@ -4,6 +4,8 @@
     "list-plants",
     "create-plant",
     "get-plant",
-    "update-plant"
+    "update-plant",
+    "delete-plant",
+    "bulk-delete-plants"
   ]
 }

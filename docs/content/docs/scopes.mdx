@@ -34,21 +34,23 @@ Device tokens (`xpd_`) don't carry scopes. They can only write readings, heartbe
 
 | Scope | Allows | Minimum role | Plans | Endpoints |
 | --- | --- | --- | --- | --- |
-| `read:workspace` | Read workspace and lab settings | Any member | Teams, Enterprise | [`GET /workspaces`](/docs/api/account/list-workspaces) |
+| `read:workspace` | Read workspace and lab settings, including custom field definitions | Any member | Teams, Enterprise | [`GET /custom-field-definitions`](/docs/api/custom-fields/list-custom-field-definitions)<br />[`GET /workspaces`](/docs/api/account/list-workspaces) |
+| `read:members` | List the workspace's members by name and lab role, to assign tasks | Any member | Teams, Enterprise | [`GET /members`](/docs/api/members/list-members) |
+| `write:custom_fields` | Define new custom fields for the workspace's records | `manager` | Teams, Enterprise | [`POST /custom-field-definitions`](/docs/api/custom-fields/create-custom-field-definition) |
 
 ### Plants
 
 | Scope | Allows | Minimum role | Plans | Endpoints |
 | --- | --- | --- | --- | --- |
-| `read:plants` | Read plant records | Any member | Teams, Enterprise | [`GET /plants`](/docs/api/plants/list-plants)<br />[`GET /plants/{id}`](/docs/api/plants/get-plant) |
-| `write:plants` | Create and update plant records | `member` | Teams, Enterprise | [`POST /plants`](/docs/api/plants/create-plant)<br />[`PATCH /plants/{id}`](/docs/api/plants/update-plant) |
+| `read:plants` | Read plant records | Any member | Teams, Enterprise | [`GET /crosses`](/docs/api/crosses/list-crosses)<br />[`GET /crosses/{id}`](/docs/api/crosses/get-cross)<br />[`GET /plants`](/docs/api/plants/list-plants)<br />[`GET /plants/{id}`](/docs/api/plants/get-plant) |
+| `write:plants` | Create and update plant records | `member` | Teams, Enterprise | [`POST /crosses`](/docs/api/crosses/create-cross)<br />[`PATCH /crosses/{id}`](/docs/api/crosses/update-cross)<br />[`POST /crosses/{id}/progeny`](/docs/api/crosses/link-cross-progeny)<br />[`DELETE /crosses/{id}/progeny/{plantId}`](/docs/api/crosses/unlink-cross-progeny)<br />[`POST /plants`](/docs/api/plants/create-plant)<br />[`PATCH /plants/{id}`](/docs/api/plants/update-plant)<br />[`DELETE /plants/{id}`](/docs/api/plants/delete-plant)<br />[`POST /plants/bulk-delete`](/docs/api/plants/bulk-delete-plants) |
 
 ### Explants
 
 | Scope | Allows | Minimum role | Plans | Endpoints |
 | --- | --- | --- | --- | --- |
-| `read:explants` | Read explant records | Any member | Teams, Enterprise | [`GET /explants`](/docs/api/explants/list-explants)<br />[`GET /explants/{id}`](/docs/api/explants/get-explant) |
-| `write:explants` | Create and update explant records | `member` | Teams, Enterprise | [`POST /explants`](/docs/api/explants/create-explant)<br />[`PATCH /explants/{id}`](/docs/api/explants/update-explant) |
+| `read:explants` | Read explant records | Any member | Teams, Enterprise | [`GET /explant-types`](/docs/api/explants/list-explant-types)<br />[`GET /explants`](/docs/api/explants/list-explants)<br />[`GET /explants/{id}`](/docs/api/explants/get-explant)<br />[`GET /explants/{id}/media-links`](/docs/api/explants/list-explant-media-links) |
+| `write:explants` | Create and update explant records | `member` | Teams, Enterprise | [`POST /explants`](/docs/api/explants/create-explant)<br />[`PATCH /explants/{id}`](/docs/api/explants/update-explant)<br />[`DELETE /explants/{id}`](/docs/api/explants/delete-explant)<br />[`POST /explants/{id}/media-links`](/docs/api/explants/create-explant-media-link)<br />[`PATCH /explants/{id}/media-links/{linkId}`](/docs/api/explants/update-explant-media-link)<br />[`DELETE /explants/{id}/media-links/{linkId}`](/docs/api/explants/remove-explant-media-link)<br />[`POST /explants/bulk-delete`](/docs/api/explants/bulk-delete-explants) |
 
 ### Contaminations
 

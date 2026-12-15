@@ -58,6 +58,18 @@ explant = body["data"]
 | `current_count` | integer \| null | Yes | The culture's count as last recorded. |
 | `created_at` | string \| null | Yes | ISO 8601 timestamp. |
 | `custom_fields` | object | Yes | The lab's own fields for this record, keyed by each field's key as set up in the lab's settings. Values are text, numbers, `true` or `false`, or dates written as `YYYY-MM-DD`; a field left blank is absent or `null`. Empty when the lab has set up no fields. |
+| `batch_number` | string \| null | Yes | The lab's batch number for the culture, exactly as written. |
+| `notes` | string \| null | Yes | The culture's notes. |
+| `explant_type_id` | string \| null | Yes | What the culture was started from, as an id from `GET /api/v1/explant-types`. |
+| `explant_type_other` | string \| null | Yes | The lab's own words for what the culture was started from. |
+| `n_date` | string \| null | Yes | When the material was cut from the plant. ISO 8601. |
+| `i_date` | string \| null | Yes | When the culture was placed in culture. ISO 8601. |
+| `created_on` | string \| null | Yes | The day the lab dates this culture from. ISO 8601. |
+| `transfer_cycle` | integer \| null | Yes | Which subculture the culture is on, 1 for the first. |
+| `subcultured_date` | string \| null | Yes | The day the culture was last subcultured, `YYYY-MM-DD`. |
+| `min_interval_days` | integer \| null | Yes | The fewest days the culture should go between subcultures. Null when no window is set. |
+| `max_interval_days` | integer \| null | Yes | The most days the culture should go between subcultures. Null when no window is set. |
+| `multiplication_target` | number \| null | Yes | The multiplication rate the lab aims for on this line. Null when none is set. |
 
 ```json title="Response"
 {
@@ -75,7 +87,19 @@ explant = body["data"]
     "custom_fields": {
       "medium_lot": "MS-2609-03",
       "cytokinin_added": true
-    }
+    },
+    "batch_number": "0412",
+    "notes": "Taken from the shaded bench.",
+    "explant_type_id": "4f1c9e2a-7b3d-4a6e-8c5f-2d9b1e7a3c48",
+    "explant_type_other": null,
+    "n_date": "2026-09-24T00:00:00+00:00",
+    "i_date": "2026-09-25T00:00:00+00:00",
+    "created_on": "2026-09-25T00:00:00+00:00",
+    "transfer_cycle": 1,
+    "subcultured_date": null,
+    "min_interval_days": 21,
+    "max_interval_days": 35,
+    "multiplication_target": 3.5
   }
 }
 ```

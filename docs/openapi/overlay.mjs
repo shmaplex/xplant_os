@@ -41,6 +41,8 @@ const MEMBER_ID = "1c3e5a7b-9d1f-4b3d-8e5a-7b9d1f3b5d7e";
 const CONTAMINATION_ID = "6a8c0e2b-4d6f-4a8c-9e0b-2d4f6a8c0e2b";
 const ASSET_ID = "9e1a3c5b-7d9f-4b1d-a3c5-e7f9b1d3f5a7";
 const RECIPE_ID = "4b6d8f0a-2c4e-4d6f-8a0c-2e4b6d8f0a2c";
+const LINK_ID = "4b8e1f27-9c3a-4d6e-b2f5-0a7c9e1d3b58";
+const CROSS_ID = "3f5a7c9e-1b3d-4f5a-8c7e-9b1d3f5a7c9e";
 
 export const overlay = {
   // ── Account ───────────────────────────────────────────────────────────────
@@ -128,6 +130,134 @@ export const overlay = {
     resultVar: "explant",
     sdk: `const explant = await client.explants.update(\n  "${EXPLANT_ID}",\n  $BODY,\n);`,
     sdkSince: "0.5.0",
+  },
+
+  // ── Explants: media links, types, deletes ────────────────────────────────
+  // None of these is in @shmaplex/xplant-sdk yet (0.7.0), so each shows fetch.
+  "GET /api/v1/explant-types": {
+    title: "List explant types",
+    resultVar: "types",
+    sdk: null,
+  },
+  "GET /api/v1/explants/{id}/media-links": {
+    title: "List an explant's media links",
+    path: { id: EXPLANT_ID },
+    resultVar: "links",
+    sdk: null,
+    notes: "See [Media links](/docs/guides/media-links) for what each field records and how to retry safely.",
+  },
+  "POST /api/v1/explants/{id}/media-links": {
+    title: "Put an explant on a medium",
+    path: { id: EXPLANT_ID },
+    resultVar: "link",
+    idempotencyKey: "import-2026-12-line-0412-medium-1",
+    body: {
+      media_recipe_id: "1d6f3b82-5e7a-4c9d-8b2e-4f1a6c3e9d07",
+      vessel_count: 24,
+      plantlet_count: 180,
+      pgr_concentration: "0.5 mg/L BA",
+      next_work_date: "2026-12-01",
+      custom_fields: { rating: "A" },
+    },
+    sdk: null,
+    notes: "See [Media links](/docs/guides/media-links).",
+  },
+  "PATCH /api/v1/explants/{id}/media-links/{linkId}": {
+    title: "Update a media link",
+    path: { id: EXPLANT_ID, linkId: LINK_ID },
+    resultVar: "link",
+    body: { plantlet_count: 210, next_work_date: "2026-12-08", custom_fields: { rating: "B" } },
+    sdk: null,
+    notes: "See [Media links](/docs/guides/media-links).",
+  },
+  "DELETE /api/v1/explants/{id}/media-links/{linkId}": {
+    title: "Remove a media link",
+    path: { id: EXPLANT_ID, linkId: LINK_ID },
+    resultVar: "removed",
+    sdk: null,
+    notes: "See [Media links](/docs/guides/media-links).",
+  },
+  "DELETE /api/v1/explants/{id}": {
+    title: "Delete an explant",
+    path: { id: EXPLANT_ID },
+    resultVar: "deleted",
+    body: { reason: "Discarded after contamination" },
+    sdk: null,
+    notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
+  },
+  "POST /api/v1/explants/bulk-delete": {
+    title: "Delete several explants",
+    resultVar: "summary",
+    body: {
+      ids: [EXPLANT_ID, "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
+      reason: "Line discarded after a contamination run",
+    },
+    sdk: null,
+    notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
+  },
+  "DELETE /api/v1/plants/{id}": {
+    title: "Delete a plant",
+    path: { id: PLANT_ID },
+    resultVar: "deleted",
+    body: { reason: "Mother plant lost" },
+    sdk: null,
+    notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
+  },
+  "POST /api/v1/plants/bulk-delete": {
+    title: "Delete several plants",
+    resultVar: "summary",
+    body: {
+      ids: [PLANT_ID, "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
+      reason: "Seedlings discarded",
+    },
+    sdk: null,
+    notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
+  },
+
+  // ── Custom fields and members ─────────────────────────────────────────────
+  "GET /api/v1/custom-field-definitions": {
+    title: "List custom field definitions",
+    resultVar: "definitions",
+    query: { entity_type: "explant" },
+    sdk: null,
+    notes: "See [Custom fields](/docs/guides/custom-fields).",
+  },
+  "POST /api/v1/custom-field-definitions": {
+    title: "Define a custom field",
+    resultVar: "definition",
+    idempotencyKey: "setup-2026-12-explant-shelf",
+    body: { entity_type: "explant", key: "shelf", label: "Shelf", field_type: "select", select_options: ["A1", "A2", "B1"] },
+    sdk: null,
+    notes: "See [Custom fields](/docs/guides/custom-fields).",
+  },
+  "GET /api/v1/members": {
+    title: "List workspace members",
+    resultVar: "members",
+    sdk: null,
+    notes: "See [Lab members](/docs/guides/lab-members).",
+  },
+
+  // ── Crosses ───────────────────────────────────────────────────────────────
+  "GET /api/v1/crosses": { title: "List crosses", resultVar: "crosses", sdk: null },
+  "POST /api/v1/crosses": {
+    title: "Record a cross",
+    resultVar: "cross",
+    idempotencyKey: "cross-2026-12-0001",
+    sdk: null,
+  },
+  "GET /api/v1/crosses/{id}": { title: "Get a cross", path: { id: CROSS_ID }, resultVar: "cross", sdk: null },
+  "PATCH /api/v1/crosses/{id}": { title: "Update a cross", path: { id: CROSS_ID }, resultVar: "cross", sdk: null },
+  "POST /api/v1/crosses/{id}/progeny": {
+    title: "Link a plant sown from a cross",
+    path: { id: CROSS_ID },
+    resultVar: "cross",
+    sdk: null,
+  },
+  "DELETE /api/v1/crosses/{id}/progeny/{plantId}": {
+    title: "Unlink a plant from a cross",
+    path: { id: CROSS_ID, plantId: PLANT_ID },
+    resultVar: "cross",
+    sdk: null,
   },
 
   // ── Transfers and stages ──────────────────────────────────────────────────

@@ -1,0 +1,108 @@
+---
+title: Record a culture line on a medium
+description: Keep per-medium vessel and plantlet counts, growth-regulator concentration, next work date and your own fields on each medium an explant is on.
+---
+
+**Scopes:** `read:explants` to list links, `write:explants` to create, change or remove them. **Endpoints:** [List an explant's media links](/docs/api/explants/list-explant-media-links), [Put an explant on a medium](/docs/api/explants/create-explant-media-link), [Update a media link](/docs/api/explants/update-explant-media-link), [Remove a media link](/docs/api/explants/remove-explant-media-link).
+
+A culture line can be on more than one medium at once. A media link is the record of one explant on one medium, and it keeps the facts a lab tracks per medium rather than per culture: how many vessels and plantlets are on it, the growth-regulator concentration, when it is next due for work, and any fields your lab has added for that purpose.
+
+## What a link holds
+
+| Field | Meaning |
+| --- | --- |
+| `media_recipe_id` | The medium. Required when you create a link, and fixed afterwards: a line moved to another medium is a new link. |
+| `recipe_version` | Set for you. The recipe's version when the line went onto it, so a later recipe edit does not change what was used. |
+| `media_batch_id` | Optional. The prep batch the line went onto. It must be a batch of the same recipe. |
+| `vessel_count`, `plantlet_count` | Whole numbers from 0 to 10,000,000. `null` means nobody has counted, which is not the same as zero. |
+| `pgr_concentration` | Growth-regulator concentration as your lab writes it, such as `0.5 mg/L BA`. Free text, 1 to 120 characters. |
+| `next_work_date` | A calendar day, `YYYY-MM-DD`. A timestamp or a day that does not exist (such as `2026-02-30`) is refused. |
+| `notes` | Optional text, up to 2,000 characters. |
+| `custom_fields` | Your lab's own per-medium fields. See below. |
+
+Leave out anything nobody has counted yet rather than sending `0`.
+
+## Put an explant on a medium
+
+```bash tab="curl" tab-group="lang"
+curl -X POST "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links" \
+  -H "Authorization: Bearer $XPLANT_API_KEY" \
+  -H "Idempotency-Key: import-2026-12-line-0412-medium-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "media_recipe_id": "1d6f3b82-5e7a-4c9d-8b2e-4f1a6c3e9d07",
+    "vessel_count": 24,
+    "plantlet_count": 180,
+    "pgr_concentration": "0.5 mg/L BA",
+    "next_work_date": "2026-12-01",
+    "custom_fields": { "rating": "A" }
+  }'
+```
+
+```python tab="Python" tab-group="lang"
+import os
+import requests
+
+BASE = "https://app.xplantpro.com/api/v1"
+HEADERS = {"Authorization": f"Bearer {os.environ['XPLANT_API_KEY']}"}
+
+resp = requests.post(
+    f"{BASE}/explants/{explant_id}/media-links",
+    headers={**HEADERS, "Idempotency-Key": "import-2026-12-line-0412-medium-1"},
+    json={
+        "media_recipe_id": recipe_id,
+        "vessel_count": 24,
+        "plantlet_count": 180,
+        "pgr_concentration": "0.5 mg/L BA",
+        "next_work_date": "2026-12-01",
+        "custom_fields": {"rating": "A"},
+    },
+    timeout=10,
+)
+link = resp.json()["data"]  # 201 Created
+```
+
+The answer is the new link with its `id`; keep it to change or remove the link later. A medium that is not one of your lab's recipes (or a published public recipe) answers `422 MEDIA_RECIPE_NOT_FOUND`, and a prep batch that is not yours, or is of a different recipe, answers `422 MEDIA_BATCH_NOT_FOUND`.
+
+## Retry safely with an idempotency key
+
+Creating a link is one of the writes that honours an [`Idempotency-Key`](/docs/idempotency). Send the same key on every retry of the same intent, such as one key per explant and medium in an import, and a retry after a timeout returns the first response instead of putting the line on the medium twice. Without a key, a repeated request creates a second link.
+
+Changing and removing a link need no key: sending the same change again leaves the same result.
+
+## Change a link
+
+`PATCH` changes only the fields you send. Send `null` to clear one, for example a count that turned out to be wrong. `custom_fields` replaces only the keys you name; the lab's other values on that link stay.
+
+```bash tab="curl" tab-group="lang"
+curl -X PATCH "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links/$LINK_ID" \
+  -H "Authorization: Bearer $XPLANT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "plantlet_count": 210, "next_work_date": "2026-12-08", "custom_fields": { "rating": "B" } }'
+```
+
+## Your own per-medium fields
+
+A rating that differs for each medium a culture is on is the typical case. To use one:
+
+1. Define the field with `entity_type: "explant_media_link"`. See [Custom fields](/docs/guides/custom-fields).
+2. Send values in `custom_fields`, keyed by the field's `key`.
+
+A key your lab has not defined, or a value that does not fit its field, is refused with `422 VALIDATION_ERROR` and the field named in `error`. The whole request is refused, so nothing is half-saved.
+
+## Remove a link
+
+```bash tab="curl" tab-group="lang"
+curl -X DELETE "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links/$LINK_ID" \
+  -H "Authorization: Bearer $XPLANT_API_KEY"
+```
+
+The link is removed rather than archived, and the explant's history records that it was. The answer is the link as it was before removal.
+
+## Who may change a link
+
+A key can change and remove the links its owner made. Changing or removing a teammate's link needs the key's owner to be a manager or above in the lab; otherwise the answer is `403 MEDIA_LINK_WRITE_FORBIDDEN`. See [Scopes](/docs/scopes).
+
+## Reading links back
+
+The list is oldest first and paged with a [cursor](/docs/pagination). Each link carries the counts, concentration, next work date and `custom_fields` described above.

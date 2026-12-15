@@ -12,6 +12,10 @@ The transfer is added to the plant's or explant's history, as one recorded in xP
 
 Fill in the fields your lab has added to transfers with `custom_fields`. They are checked against your lab's field list exactly as the transfer form in xPlant checks them, so a key the lab has not defined, or a value of the wrong kind, is refused before anything is saved.
 
+On an explant transfer, record what was counted with `plantlet_count` and `observed_vessel_count`. Both are kept on the transfer and in the explant's history. A plant transfer takes neither.
+
+A field this operation does not take is refused, named in `error`.
+
 Send an `Idempotency-Key` when you might retry: a repeated transfer would also advance the cycle twice.
 
 Send an `Idempotency-Key` header to make retries safe: a repeat with the same key within 24 hours returns the first response instead of writing twice. See [Idempotency](/docs/idempotency).
@@ -34,6 +38,8 @@ Send an `Idempotency-Key` header to make retries safe: a repeat with the same ke
 | `transfer_cycle` | integer | No | Which subculture this is for the plant or explant — 1 for the first. Defaults to one more than the highest cycle already recorded for it. At least 1. |
 | `notes` | string | No | Up to 5000 characters. |
 | `status` | `"completed"` \| `"pending"` | No | `completed`, the default, records a transfer that has been done. `pending` records one planned for `transfer_date`; it is not counted as done until someone marks it completed in xPlant. |
+| `plantlet_count` | integer \| null | No | How many plantlets were counted at this transfer. A whole number, 0 or more. Explant transfers only. From 0 to 1000000. |
+| `observed_vessel_count` | integer \| null | No | How many vessels the culture was in, as counted at this transfer. A whole number, 0 or more. Recording it creates no new cultures. Explant transfers only. From 0 to 1000000. |
 | `custom_fields` | object \| null | No | Values for the fields your lab has added to transfers, keyed by field key — for example `{ "vessel_lot": "LOT-2291" }`. Each value must suit its field: text, a number, `true` or `false`, a date (stored as `YYYY-MM-DD`), or one of a list field's options. `null` leaves a field empty. A key your lab has not defined is refused, and the values may total at most 10,000 bytes. Explant transfers only: a plant transfer takes no custom fields. |
 
 ## Example
@@ -51,7 +57,9 @@ curl -X POST https://app.xplantpro.com/api/v1/transfers \
     "custom_fields": {
       "vessel_lot": "LOT-2291",
       "hood": "Hood 2"
-    }
+    },
+    "plantlet_count": 48,
+    "observed_vessel_count": 12
   }'
 ```
 
@@ -67,6 +75,8 @@ const transfer = await client.transfers.create({
   to_location: "Growth room 1, shelf C1",
   notes: "LINE-0412 onto fresh multiplication medium. Two jars browning at the base, set aside.",
   custom_fields: { vessel_lot: "LOT-2291", hood: "Hood 2" },
+  plantlet_count: 48,
+  observed_vessel_count: 12,
 });
 ```
 
@@ -84,6 +94,8 @@ resp = requests.post(
         "to_location": "Growth room 1, shelf C1",
         "notes": "LINE-0412 onto fresh multiplication medium. Two jars browning at the base, set aside.",
         "custom_fields": {"vessel_lot": "LOT-2291", "hood": "Hood 2"},
+        "plantlet_count": 48,
+        "observed_vessel_count": 12,
     },
     timeout=10,
 )
@@ -110,6 +122,8 @@ transfer = body["data"]
 | `notes` | string \| null | Yes | — |
 | `created_at` | string \| null | Yes | — |
 | `custom_fields` | object | Yes | Your lab's own fields on this transfer, keyed by field key. Always an object: `{}` when none were filled in, and always `{}` on a plant transfer. |
+| `plantlet_count` | integer \| null | Yes | Plantlets counted at the transfer. Null when none was recorded, and always on a plant transfer. |
+| `observed_vessel_count` | integer \| null | Yes | Vessels counted at the transfer. Null when none was recorded, and always on a plant transfer. |
 
 ```json title="Response"
 {
@@ -128,7 +142,9 @@ transfer = body["data"]
     "custom_fields": {
       "vessel_lot": "LOT-2291",
       "hood": "Hood 2"
-    }
+    },
+    "plantlet_count": 48,
+    "observed_vessel_count": 12
   }
 }
 ```
@@ -154,7 +170,7 @@ transfer = body["data"]
 | `409` | `IDEMPOTENCY_IN_FLIGHT` | A request with this `Idempotency-Key` is still being processed; retry after `Retry-After` seconds. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
 | `422` | `VALIDATION_ERROR` | A field failed validation, or neither or both of `plant_id` and `explant_id` were sent. `error` names the first problem, for example `transfer_cycle: Number must be greater than or equal to 1`. |
-| `422` | `VALIDATION_ERROR` | `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer. `error` names the field. |
+| `422` | `VALIDATION_ERROR` | `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count` or `observed_vessel_count` was sent for a plant transfer. `error` names the field. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `TRANSFER_CREATE_FAILED` | The transfer could not be saved. Retry with the same `Idempotency-Key`. |
 

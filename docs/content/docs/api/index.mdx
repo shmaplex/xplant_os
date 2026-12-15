@@ -33,15 +33,48 @@ The machine-readable spec is [openapi.json](/openapi.json) (OpenAPI 3).
 | [`POST /plants`](/docs/api/plants/create-plant) | Create a plant | `write:plants` |
 | [`GET /plants/{id}`](/docs/api/plants/get-plant) | Get a plant | `read:plants` |
 | [`PATCH /plants/{id}`](/docs/api/plants/update-plant) | Update a plant | `write:plants` |
+| [`DELETE /plants/{id}`](/docs/api/plants/delete-plant) | Delete a plant | `write:plants` |
+| [`POST /plants/bulk-delete`](/docs/api/plants/bulk-delete-plants) | Delete several plants | `write:plants` |
 
 ## Explants
 
 | Endpoint | What it does | Scope |
 | --- | --- | --- |
+| [`GET /explant-types`](/docs/api/explants/list-explant-types) | List explant types | `read:explants` |
 | [`GET /explants`](/docs/api/explants/list-explants) | List explants | `read:explants` |
 | [`POST /explants`](/docs/api/explants/create-explant) | Create an explant | `write:explants` |
 | [`GET /explants/{id}`](/docs/api/explants/get-explant) | Get an explant | `read:explants` |
 | [`PATCH /explants/{id}`](/docs/api/explants/update-explant) | Update an explant | `write:explants` |
+| [`DELETE /explants/{id}`](/docs/api/explants/delete-explant) | Delete an explant | `write:explants` |
+| [`GET /explants/{id}/media-links`](/docs/api/explants/list-explant-media-links) | List an explant's media links | `read:explants` |
+| [`POST /explants/{id}/media-links`](/docs/api/explants/create-explant-media-link) | Put an explant on a medium | `write:explants` |
+| [`PATCH /explants/{id}/media-links/{linkId}`](/docs/api/explants/update-explant-media-link) | Update a media link | `write:explants` |
+| [`DELETE /explants/{id}/media-links/{linkId}`](/docs/api/explants/remove-explant-media-link) | Remove a media link | `write:explants` |
+| [`POST /explants/bulk-delete`](/docs/api/explants/bulk-delete-explants) | Delete several explants | `write:explants` |
+
+## Custom fields
+
+| Endpoint | What it does | Scope |
+| --- | --- | --- |
+| [`GET /custom-field-definitions`](/docs/api/custom-fields/list-custom-field-definitions) | List custom field definitions | `read:workspace` |
+| [`POST /custom-field-definitions`](/docs/api/custom-fields/create-custom-field-definition) | Define a custom field | `write:custom_fields` |
+
+## Members
+
+| Endpoint | What it does | Scope |
+| --- | --- | --- |
+| [`GET /members`](/docs/api/members/list-members) | List workspace members | `read:members` |
+
+## Crosses
+
+| Endpoint | What it does | Scope |
+| --- | --- | --- |
+| [`GET /crosses`](/docs/api/crosses/list-crosses) | List crosses | `read:plants` |
+| [`POST /crosses`](/docs/api/crosses/create-cross) | Record a cross | `write:plants` |
+| [`GET /crosses/{id}`](/docs/api/crosses/get-cross) | Get a cross | `read:plants` |
+| [`PATCH /crosses/{id}`](/docs/api/crosses/update-cross) | Update a cross | `write:plants` |
+| [`POST /crosses/{id}/progeny`](/docs/api/crosses/link-cross-progeny) | Link a plant sown from a cross | `write:plants` |
+| [`DELETE /crosses/{id}/progeny/{plantId}`](/docs/api/crosses/unlink-cross-progeny) | Unlink a plant from a cross | `write:plants` |
 
 ## Transfers and stages
 

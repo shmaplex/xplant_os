@@ -149,7 +149,7 @@ asset = body["data"]
 | `413` | `PAYLOAD_TOO_LARGE` | The image is larger than 10 MB. |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | The file is not a JPEG, PNG, WebP or GIF image. The type is read from the file itself. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
-| `422` | `VALIDATION_ERROR` | A field failed validation. `error` names the first one, for example `title: title is required`. |
+| `422` | `VALIDATION_ERROR` | A field failed validation, or the body carries a field this operation does not take. `error` names the first problem, for example `title: title is required` or `Unrecognized key(s) in object: 'titel'`. |
 | `422` | `VALIDATION_ERROR` | `target_id` does not name a record of that kind in the key's workspace. |
 | `422` | `VALIDATION_ERROR` | `image_url` is not an `https` address on the public internet. |
 | `422` | `IMAGE_URL_FETCH_FAILED` | `image_url` could not be downloaded: it redirected, answered with an error status, took longer than 10 seconds, or its host could not be found. `error` says which. |

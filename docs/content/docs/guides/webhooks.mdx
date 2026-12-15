@@ -1,0 +1,106 @@
+---
+title: Webhooks
+description: Be told when a plant or explant changes, with signed deliveries you can verify.
+---
+
+**Set up in xPlant**, not through the API: **Settings → Integrations → Webhooks**. Owners, admins and managers of the lab can add endpoints. The plan is the same as for the API (xPlant+ Teams, or Enterprise by grant).
+
+A webhook sends your server a request whenever a plant or explant history event is recorded: in xPlant, through the API, through an agent connection, or by an import. It carries the same event [List change history](/docs/api/change-history/list-change-events) returns, so you can react at once and use that endpoint to catch up.
+
+## Add an endpoint
+
+- The URL must be `https://`, with no username or password, and must resolve only to public addresses. Loopback, private, link-local, carrier-grade NAT, multicast and documentation ranges are refused when you save and again on every delivery.
+- A lab can have up to 10 endpoints.
+- Choose what to subscribe to: `<entity>.<event_type>` or `<entity>.*`, where the entity is `plant` or `explant`, such as `explant.transfer` or `plant.*`. The settings page offers create, update, delete, transfer, stage_change and contamination, plus everything.
+- The signing secret starts with `xphook_` and is **shown once**, when you create the endpoint. Store it then. If you lose it, delete the endpoint and add it again.
+- **Send test** delivers a `webhook.test` event so you can check your receiver.
+
+## What you receive
+
+A `POST` with `content-type: application/json` and `user-agent: xPlant-Webhooks/1`:
+
+```json
+{
+  "id": "9c1e5f7a-2b3d-4a68-8e0f-1d2c3b4a5f60",
+  "type": "explant.transfer",
+  "created_at": "2026-12-15T16:04:11.000Z",
+  "data": {
+    "id": "e41a7b2c-5d6f-4081-92a3-b4c5d6e7f801",
+    "entity_type": "explant",
+    "entity_id": "b7e4a2c9-1f3d-4e8b-8a6c-5d2f9e1b7c34",
+    "stage_id": null,
+    "event_type": "transfer",
+    "event_time": "2026-12-15T16:04:10.000Z",
+    "recorded_by": "0d7e4b9a-6f21-4c3e-8a5b-2e9f1c7d4a60",
+    "payload": {},
+    "created_at": "2026-12-15T16:04:11.000Z"
+  }
+}
+```
+
+`id` is the delivery's id and is the same on every retry, so use it to ignore a delivery you have already handled. `data` is one event exactly as `GET /events` returns it.
+
+| Header | Value |
+| --- | --- |
+| `X-Xplant-Webhook-Id` | The delivery id. |
+| `X-Xplant-Webhook-Timestamp` | Unix seconds when it was signed. |
+| `X-Xplant-Webhook-Signature` | `v1=<hex>`, an HMAC-SHA256 of `<timestamp>.<raw body>` with your secret. It can carry several comma-separated `v1=` values. |
+
+## Verify the signature
+
+Sign the **raw** request body, not a re-serialised copy. Compare in constant time, and refuse a timestamp more than 5 minutes (300 seconds) from your clock.
+
+```javascript tab="Node" tab-group="lang"
+import crypto from "node:crypto";
+
+export function verify(secret, headers, rawBody) {
+  const timestamp = headers["x-xplant-webhook-timestamp"];
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex");
+
+  return headers["x-xplant-webhook-signature"]
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith("v1="))
+    .some((part) => {
+      const given = Buffer.from(part.slice(3), "hex");
+      const want = Buffer.from(expected, "hex");
+      return given.length === want.length && crypto.timingSafeEqual(given, want);
+    });
+}
+```
+
+```python tab="Python" tab-group="lang"
+import hashlib
+import hmac
+import time
+
+
+def verify(secret: str, headers: dict, raw_body: bytes) -> bool:
+    timestamp = headers["x-xplant-webhook-timestamp"]
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    expected = hmac.new(
+        secret.encode(), f"{timestamp}.".encode() + raw_body, hashlib.sha256
+    ).hexdigest()
+    parts = [p.strip() for p in headers["x-xplant-webhook-signature"].split(",")]
+    return any(
+        hmac.compare_digest(p[3:], expected) for p in parts if p.startswith("v1=")
+    )
+```
+
+## Answering, and retries
+
+Answer with any `2xx` within 10 seconds. Anything else counts as a failure: another status, a timeout, a connection failure, or a redirect (redirects are not followed). Do your work after you answer.
+
+Failed deliveries are retried after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours, 12 hours and 24 hours, which is 8 attempts in all, and then given up. Deliveries are sent every 5 minutes at most, so a retry can arrive a little late. Order is **not guaranteed** across retries: order by `data.event_time`, and ignore a delivery whose `id` you have already handled. A delivery not sent within 72 hours is closed as expired.
+
+An endpoint is turned off after 20 consecutive failed attempts with no success for 24 hours. Its queued deliveries are dropped and the lab's managers are notified. Turn it back on in settings, then call [List change history](/docs/api/change-history/list-change-events) with `since` set to the last event you processed to catch up.
+
+## The delivery log
+
+Settings shows each endpoint's last 20 deliveries: pending, delivering, succeeded or failed, the attempt number, the response code and an error code. Deliveries are kept for 30 days.
