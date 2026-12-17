@@ -50,25 +50,20 @@ curl -X POST https://app.xplantpro.com/api/v1/crosses \
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/crosses", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.XPLANT_API_KEY}`,
-    "Idempotency-Key": "cross-2026-12-0001",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const cross = await client.crosses.create(
+  {
     cross_code: "X-2026-014",
     seed_parent_plant_id: "8c3f2d1a-6b4e-4f7a-9d2c-1e5b7a9c3f60",
     pollen_parent_label: "2019-0142/A",
     pollinated_on: "2026-03-14",
     registration_status: "unregistered",
-  }),
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const cross = body.data;
+  },
+  { idempotencyKey: "cross-2026-12-0001" },
+);
 ```
 
 ```python tab="Python" tab-group="lang"

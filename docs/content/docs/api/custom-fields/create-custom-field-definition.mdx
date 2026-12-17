@@ -49,25 +49,20 @@ curl -X POST https://app.xplantpro.com/api/v1/custom-field-definitions \
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/custom-field-definitions", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.XPLANT_API_KEY}`,
-    "Idempotency-Key": "setup-2026-12-explant-shelf",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const definition = await client.customFieldDefinitions.create(
+  {
     entity_type: "explant",
     key: "shelf",
     label: "Shelf",
     field_type: "select",
     select_options: ["A1", "A2", "B1"],
-  }),
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const definition = body.data;
+  },
+  { idempotencyKey: "setup-2026-12-explant-shelf" },
+);
 ```
 
 ```python tab="Python" tab-group="lang"

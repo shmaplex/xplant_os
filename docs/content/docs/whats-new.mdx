@@ -5,6 +5,18 @@ description: Recent changes to the xPlant API and the JavaScript SDK, newest fir
 
 Changes to the v1 API are additive or clearly flagged here. Each endpoint's page always reflects the API as it runs in production.
 
+## December 17, 2026
+
+**SDK 0.8.0 covers every endpoint in the API.** It adds the calls for everything listed under December 15:
+
+- `plants.delete()`, `plants.bulkDelete()`, `explants.delete()` and `explants.bulkDelete()`. See [Cleaning up records](/docs/guides/cleaning-up-records).
+- `explants.listMediaLinks()`, `createMediaLink()`, `updateMediaLink()` and `removeMediaLink()`. See [Record a culture line on a medium](/docs/guides/media-links).
+- `customFieldDefinitions.list()` and `create()`. See [Custom fields](/docs/guides/custom-fields).
+- `members.list()`. See [Lab members](/docs/guides/lab-members).
+- `crosses.list()`, `get()`, `findByCode()`, `create()`, `update()`, `linkProgeny()` and `unlinkProgeny()`, and `explantTypes.list()`.
+
+Explants take and return every field the API has, `explants.update()` moves an explant to another plant with `plant_id`, and `transfers.create()` takes `plantlet_count` and `observed_vessel_count`. Every endpoint page now shows the SDK call. It needs API 2.171.0, which is live. See the [release notes](https://github.com/shmaplex/xplant_sdk/releases/tag/v0.8.0) and the [SDK page](/docs/sdk).
+
 ## December 15, 2026
 
 **Media links.** Record an explant on a medium with per-medium vessel and plantlet counts, growth-regulator concentration, next work date and your own fields: [list](/docs/api/explants/list-explant-media-links), [create](/docs/api/explants/create-explant-media-link), [update](/docs/api/explants/update-explant-media-link) and [remove](/docs/api/explants/remove-explant-media-link). See [Record a culture line on a medium](/docs/guides/media-links).
@@ -25,7 +37,7 @@ Changes to the v1 API are additive or clearly flagged here. Each endpoint's page
 
 **Unknown fields are refused** by name with `422 VALIDATION_ERROR`. See [Requests and responses](/docs/requests-and-responses#unknown-fields-are-refused).
 
-**SDK.** SDK 0.7.0 does not cover these endpoints yet. Use the fetch examples on each page.
+**SDK.** SDK 0.7.0 did not cover these endpoints. [SDK 0.8.0](#december-17-2026) does.
 
 ## September 26, 2026
 

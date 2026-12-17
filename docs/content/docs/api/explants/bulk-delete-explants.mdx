@@ -33,24 +33,20 @@ curl -X POST https://app.xplantpro.com/api/v1/explants/bulk-delete \
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/explants/bulk-delete", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.XPLANT_API_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    ids: [
-      "b7e4a2c9-1f3d-4e8b-8a6c-5d2f9e1b7c34",
-      "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97",
-    ],
-    reason: "Line discarded after a contamination run",
-  }),
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const summary = await client.explants.bulkDelete({
+  ids: [
+    "b7e4a2c9-1f3d-4e8b-8a6c-5d2f9e1b7c34",
+    "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97",
+  ],
+  reason: "Line discarded after a contamination run",
 });
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const summary = body.data;
+for (const result of summary.results) {
+  if (result.status !== "deleted") console.log(result.id, result.status);
+}
 ```
 
 ```python tab="Python" tab-group="lang"

@@ -9,7 +9,7 @@ npm install @shmaplex/xplant-sdk
 
 The source, issues and full reference live at **[github.com/shmaplex/xplant_sdk](https://github.com/shmaplex/xplant_sdk#readme)**. Every endpoint page in the [API reference](/docs/api) shows the SDK call next to curl and Python.
 
-These docs match **@shmaplex/xplant-sdk 0.7.0**. The SDK runs on **Node.js 18+** and any runtime with standard `fetch`: Deno, Bun, edge and serverless functions. **Call the API from your server, not a web page.** The API doesn't send CORS headers, and keys don't belong in front-end code.
+These docs match **@shmaplex/xplant-sdk 0.8.0**, which covers every endpoint in the API. The SDK runs on **Node.js 18+** and any runtime with standard `fetch`: Deno, Bun, edge and serverless functions. **Call the API from your server, not a web page.** The API doesn't send CORS headers, and keys don't belong in front-end code.
 
 ## Create a client
 
@@ -117,6 +117,22 @@ for (const row of rows) {
 - It's `null` before the first response, and after a success that carried no budget because the API couldn't read it. Treat `null` as unknown, not unlimited.
 - The [sensor readings budget](/docs/rate-limits#sensor-readings-have-their-own-budget) isn't included.
 
+## Deleting records
+
+`delete()` takes the record's id and an optional reason. `bulkDelete()` takes up to 200 ids and answers for each one, so read every result's `status`:
+
+```js
+await client.explants.delete(explantId, { reason: "Discarded after contamination" });
+
+const { results, deleted } = await client.plants.bulkDelete({ ids, reason: "Seedlings discarded" });
+for (const result of results) {
+  // deleted | not_found | forbidden | has_live_explants | failed
+  if (result.status !== "deleted") console.log(result.id, result.status);
+}
+```
+
+Passing no ids, or more than 200, throws a `RangeError` before anything is sent. A bulk delete is safe to send again. See [Cleaning up records](/docs/guides/cleaning-up-records).
+
 ## Idempotency
 
 Pass `{ idempotencyKey }` as the last argument to any write:
@@ -154,8 +170,12 @@ The buffer stamps `recorded_at` and `external_id` on each reading, keeps reading
 | --- | --- |
 | `client.me` | `get` |
 | `client.workspaces` | `list` |
-| `client.plants` | `list`, `get`, `findByExternalId`, `create`, `update` |
-| `client.explants` | `list`, `get`, `findByExternalId`, `create`, `update` |
+| `client.members` | `list` |
+| `client.customFieldDefinitions` | `list`, `create` |
+| `client.plants` | `list`, `get`, `findByExternalId`, `create`, `update`, `delete`, `bulkDelete` |
+| `client.crosses` | `list`, `get`, `findByCode`, `create`, `update`, `linkProgeny`, `unlinkProgeny` |
+| `client.explants` | `list`, `get`, `findByExternalId`, `create`, `update`, `delete`, `bulkDelete`, `listMediaLinks`, `createMediaLink`, `updateMediaLink`, `removeMediaLink` |
+| `client.explantTypes` | `list` |
 | `client.transfers` | `list`, `create` |
 | `client.stages` | `list`, `advance` |
 | `client.events` | `list` |

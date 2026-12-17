@@ -14,6 +14,16 @@ curl -X DELETE "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID" \
   -d '{ "reason": "Discarded after contamination" }'
 ```
 
+```js tab="JavaScript" tab-group="lang"
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const { deleted_at } = await client.explants.delete(explantId, {
+  reason: "Discarded after contamination",
+});
+```
+
 The body is optional. `reason` is up to the length the field allows, is kept in the record's history, and cannot be empty if you send it.
 
 A deleted record is kept, marked deleted, with who deleted it and the reason, and a deletion entry is added to its history. It no longer appears in lists or lookups, and asking for it again answers `404`. A deleted plant's photos are kept. The answer is the `id` and `deleted_at`.
@@ -38,6 +48,13 @@ curl -X POST https://app.xplantpro.com/api/v1/explants/bulk-delete \
     "ids": ["b7e4a2c9-1f3d-4e8b-8a6c-5d2f9e1b7c34", "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
     "reason": "Line discarded after a contamination run"
   }'
+```
+
+```js tab="JavaScript" tab-group="lang"
+const { results, deleted } = await client.explants.bulkDelete({
+  ids: ["b7e4a2c9-1f3d-4e8b-8a6c-5d2f9e1b7c34", "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
+  reason: "Line discarded after a contamination run",
+});
 ```
 
 Each id is treated exactly as the single delete would treat it, and the answer has one entry per id, in the order sent (a repeated id is answered once):
@@ -65,7 +82,7 @@ One id that cannot be deleted does not stop the others, so read each entry's `st
 | `has_live_explants` | A plant that live explants were taken from. `live_explants` says how many. |
 | `failed` | Not deleted this time. Send the id again. |
 
-A bulk delete is safe to send again: a record that is already deleted answers `deleted`. More than 200 ids, no ids, or an id that is not a UUID is refused with `422 VALIDATION_ERROR`, and nothing is deleted.
+A bulk delete is safe to send again: a record that is already deleted answers `deleted`. More than 200 ids, no ids, or an id that is not a UUID is refused with `422 VALIDATION_ERROR`, and nothing is deleted. The JavaScript SDK refuses no ids, or more than 200, with a `RangeError` before it sends anything.
 
 ## Who may delete
 
@@ -80,6 +97,10 @@ curl -X PATCH "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID" \
   -H "Authorization: Bearer $XPLANT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "plant_id": "0b8e2f4c-6a1d-4c3e-9f7a-2d5b8c1e4a90" }'
+```
+
+```js tab="JavaScript" tab-group="lang"
+await client.explants.update(explantId, { plant_id: "0b8e2f4c-6a1d-4c3e-9f7a-2d5b8c1e4a90" });
 ```
 
 The explant's stages move with it, and the move is kept in its history. The plant must be one in the workspace; otherwise the answer is `422 VALIDATION_ERROR`.

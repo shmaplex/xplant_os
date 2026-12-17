@@ -39,6 +39,25 @@ curl -X POST "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links"
   }'
 ```
 
+```js tab="JavaScript" tab-group="lang"
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const link = await client.explants.createMediaLink(
+  explantId,
+  {
+    media_recipe_id: recipeId,
+    vessel_count: 24,
+    plantlet_count: 180,
+    pgr_concentration: "0.5 mg/L BA",
+    next_work_date: "2026-12-01",
+    custom_fields: { rating: "A" },
+  },
+  { idempotencyKey: "import-2026-12-line-0412-medium-1" },
+);
+```
+
 ```python tab="Python" tab-group="lang"
 import os
 import requests
@@ -81,6 +100,14 @@ curl -X PATCH "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links
   -d '{ "plantlet_count": 210, "next_work_date": "2026-12-08", "custom_fields": { "rating": "B" } }'
 ```
 
+```js tab="JavaScript" tab-group="lang"
+const changed = await client.explants.updateMediaLink(explantId, link.id, {
+  plantlet_count: 210,
+  next_work_date: "2026-12-08",
+  custom_fields: { rating: "B" },
+});
+```
+
 ## Your own per-medium fields
 
 A rating that differs for each medium a culture is on is the typical case. To use one:
@@ -95,6 +122,10 @@ A key your lab has not defined, or a value that does not fit its field, is refus
 ```bash tab="curl" tab-group="lang"
 curl -X DELETE "https://app.xplantpro.com/api/v1/explants/$EXPLANT_ID/media-links/$LINK_ID" \
   -H "Authorization: Bearer $XPLANT_API_KEY"
+```
+
+```js tab="JavaScript" tab-group="lang"
+const removed = await client.explants.removeMediaLink(explantId, link.id);
 ```
 
 The link is removed rather than archived, and the explant's history records that it was. The answer is the link as it was before removal.

@@ -133,17 +133,18 @@ export const overlay = {
   },
 
   // ── Explants: media links, types, deletes ────────────────────────────────
-  // None of these is in @shmaplex/xplant-sdk yet (0.7.0), so each shows fetch.
   "GET /api/v1/explant-types": {
     title: "List explant types",
     resultVar: "types",
-    sdk: null,
+    sdk: "const types = await client.explantTypes.list();",
+    sdkSince: "0.8.0",
   },
   "GET /api/v1/explants/{id}/media-links": {
     title: "List an explant's media links",
     path: { id: EXPLANT_ID },
     resultVar: "links",
-    sdk: null,
+    sdk: `const links = await client.explants.listMediaLinks("${EXPLANT_ID}");\n\n// Or walk every link, a page at a time:\nfor await (const link of client.explants.listMediaLinks("${EXPLANT_ID}")) {\n  console.log(link.media_recipe_id, link.vessel_count);\n}`,
+    sdkSince: "0.8.0",
     notes: "See [Media links](/docs/guides/media-links) for what each field records and how to retry safely.",
   },
   "POST /api/v1/explants/{id}/media-links": {
@@ -159,7 +160,8 @@ export const overlay = {
       next_work_date: "2026-12-01",
       custom_fields: { rating: "A" },
     },
-    sdk: null,
+    sdk: `const link = await client.explants.createMediaLink(\n  "${EXPLANT_ID}",\n  $BODY,\n  { idempotencyKey: "import-2026-12-line-0412-medium-1" },\n);`,
+    sdkSince: "0.8.0",
     notes: "See [Media links](/docs/guides/media-links).",
   },
   "PATCH /api/v1/explants/{id}/media-links/{linkId}": {
@@ -167,14 +169,16 @@ export const overlay = {
     path: { id: EXPLANT_ID, linkId: LINK_ID },
     resultVar: "link",
     body: { plantlet_count: 210, next_work_date: "2026-12-08", custom_fields: { rating: "B" } },
-    sdk: null,
+    sdk: `const link = await client.explants.updateMediaLink(\n  "${EXPLANT_ID}",\n  "${LINK_ID}",\n  $BODY,\n);`,
+    sdkSince: "0.8.0",
     notes: "See [Media links](/docs/guides/media-links).",
   },
   "DELETE /api/v1/explants/{id}/media-links/{linkId}": {
     title: "Remove a media link",
     path: { id: EXPLANT_ID, linkId: LINK_ID },
     resultVar: "removed",
-    sdk: null,
+    sdk: `const removed = await client.explants.removeMediaLink("${EXPLANT_ID}", "${LINK_ID}");`,
+    sdkSince: "0.8.0",
     notes: "See [Media links](/docs/guides/media-links).",
   },
   "DELETE /api/v1/explants/{id}": {
@@ -182,7 +186,8 @@ export const overlay = {
     path: { id: EXPLANT_ID },
     resultVar: "deleted",
     body: { reason: "Discarded after contamination" },
-    sdk: null,
+    sdk: `const deleted = await client.explants.delete(\n  "${EXPLANT_ID}",\n  $BODY,\n);`,
+    sdkSince: "0.8.0",
     notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
   },
   "POST /api/v1/explants/bulk-delete": {
@@ -192,7 +197,8 @@ export const overlay = {
       ids: [EXPLANT_ID, "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
       reason: "Line discarded after a contamination run",
     },
-    sdk: null,
+    sdk: "const summary = await client.explants.bulkDelete($BODY);\nfor (const result of summary.results) {\n  if (result.status !== \"deleted\") console.log(result.id, result.status);\n}",
+    sdkSince: "0.8.0",
     notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
   },
   "DELETE /api/v1/plants/{id}": {
@@ -200,7 +206,8 @@ export const overlay = {
     path: { id: PLANT_ID },
     resultVar: "deleted",
     body: { reason: "Mother plant lost" },
-    sdk: null,
+    sdk: `const deleted = await client.plants.delete(\n  "${PLANT_ID}",\n  $BODY,\n);`,
+    sdkSince: "0.8.0",
     notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
   },
   "POST /api/v1/plants/bulk-delete": {
@@ -210,7 +217,8 @@ export const overlay = {
       ids: [PLANT_ID, "2d8f4a61-9c3e-4b7a-a5d1-6e0b8c2f4a97"],
       reason: "Seedlings discarded",
     },
-    sdk: null,
+    sdk: "const summary = await client.plants.bulkDelete($BODY);\nfor (const result of summary.results) {\n  if (result.status !== \"deleted\") console.log(result.id, result.status, result.live_explants);\n}",
+    sdkSince: "0.8.0",
     notes: "See [Cleaning up records](/docs/guides/cleaning-up-records).",
   },
 
@@ -219,7 +227,8 @@ export const overlay = {
     title: "List custom field definitions",
     resultVar: "definitions",
     query: { entity_type: "explant" },
-    sdk: null,
+    sdk: "const definitions = await client.customFieldDefinitions.list($QUERY);",
+    sdkSince: "0.8.0",
     notes: "See [Custom fields](/docs/guides/custom-fields).",
   },
   "POST /api/v1/custom-field-definitions": {
@@ -227,37 +236,60 @@ export const overlay = {
     resultVar: "definition",
     idempotencyKey: "setup-2026-12-explant-shelf",
     body: { entity_type: "explant", key: "shelf", label: "Shelf", field_type: "select", select_options: ["A1", "A2", "B1"] },
-    sdk: null,
+    sdk: "const definition = await client.customFieldDefinitions.create(\n  $BODY,\n  { idempotencyKey: \"setup-2026-12-explant-shelf\" },\n);",
+    sdkSince: "0.8.0",
     notes: "See [Custom fields](/docs/guides/custom-fields).",
   },
   "GET /api/v1/members": {
     title: "List workspace members",
     resultVar: "members",
-    sdk: null,
+    sdk: "const members = await client.members.list();",
+    sdkSince: "0.8.0",
     notes: "See [Lab members](/docs/guides/lab-members).",
   },
 
   // ── Crosses ───────────────────────────────────────────────────────────────
-  "GET /api/v1/crosses": { title: "List crosses", resultVar: "crosses", sdk: null },
+  "GET /api/v1/crosses": {
+    title: "List crosses",
+    resultVar: "crosses",
+    sdk: "const crosses = await client.crosses.list();\n\n// Or resolve the lab's own code straight to a cross (or null):\nconst cross = await client.crosses.findByCode(\"X-2026-014\");",
+    sdkNote: "The SDK takes `cross_code`; the query parameter is `crossCode`.",
+    sdkSince: "0.8.0",
+  },
   "POST /api/v1/crosses": {
     title: "Record a cross",
     resultVar: "cross",
     idempotencyKey: "cross-2026-12-0001",
-    sdk: null,
+    sdk: "const cross = await client.crosses.create(\n  $BODY,\n  { idempotencyKey: \"cross-2026-12-0001\" },\n);",
+    sdkSince: "0.8.0",
   },
-  "GET /api/v1/crosses/{id}": { title: "Get a cross", path: { id: CROSS_ID }, resultVar: "cross", sdk: null },
-  "PATCH /api/v1/crosses/{id}": { title: "Update a cross", path: { id: CROSS_ID }, resultVar: "cross", sdk: null },
+  "GET /api/v1/crosses/{id}": {
+    title: "Get a cross",
+    path: { id: CROSS_ID },
+    resultVar: "cross",
+    sdk: `const cross = await client.crosses.get("${CROSS_ID}");\nconsole.log(cross.progeny_count, cross.progeny);`,
+    sdkSince: "0.8.0",
+  },
+  "PATCH /api/v1/crosses/{id}": {
+    title: "Update a cross",
+    path: { id: CROSS_ID },
+    resultVar: "cross",
+    sdk: `const cross = await client.crosses.update(\n  "${CROSS_ID}",\n  $BODY,\n);`,
+    sdkSince: "0.8.0",
+  },
   "POST /api/v1/crosses/{id}/progeny": {
     title: "Link a plant sown from a cross",
     path: { id: CROSS_ID },
     resultVar: "cross",
-    sdk: null,
+    sdk: ({ body }) => `const cross = await client.crosses.linkProgeny(\n  "${CROSS_ID}",\n  "${body.plant_id}", // the plant sown from the cross\n);`,
+    sdkSince: "0.8.0",
   },
   "DELETE /api/v1/crosses/{id}/progeny/{plantId}": {
     title: "Unlink a plant from a cross",
     path: { id: CROSS_ID, plantId: PLANT_ID },
     resultVar: "cross",
-    sdk: null,
+    sdk: `const cross = await client.crosses.unlinkProgeny("${CROSS_ID}", "${PLANT_ID}");`,
+    sdkSince: "0.8.0",
   },
 
   // ── Transfers and stages ──────────────────────────────────────────────────

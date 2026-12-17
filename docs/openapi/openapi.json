@@ -3175,7 +3175,7 @@
             }
           },
           "404": {
-            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace.",
+            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace, or one that has been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3201,7 +3201,7 @@
             "x-error-codes": [
               {
                 "code": "NOT_FOUND",
-                "when": "`plant_id` names no culture line in the key's workspace."
+                "when": "`plant_id` names no culture line in the key's workspace, or one that has been deleted."
               }
             ],
             "headers": {
@@ -23560,7 +23560,7 @@
             }
           },
           "404": {
-            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace.",
+            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace, or one that has been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23586,7 +23586,7 @@
             "x-error-codes": [
               {
                 "code": "NOT_FOUND",
-                "when": "`plant_id` names no culture line in the key's workspace."
+                "when": "`plant_id` names no culture line in the key's workspace, or one that has been deleted."
               }
             ],
             "headers": {
@@ -23967,7 +23967,7 @@
             }
           },
           "404": {
-            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace.",
+            "description": "`NOT_FOUND` — `plant_id` names no culture line in the key's workspace, or one that has been deleted.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23993,7 +23993,7 @@
             "x-error-codes": [
               {
                 "code": "NOT_FOUND",
-                "when": "`plant_id` names no culture line in the key's workspace."
+                "when": "`plant_id` names no culture line in the key's workspace, or one that has been deleted."
               }
             ],
             "headers": {
@@ -36747,6 +36747,6 @@
   },
   "x-docs-source": {
     "ref": "origin/main",
-    "commit": "3288f6aa6"
+    "commit": "4110cfd64"
   }
 }
