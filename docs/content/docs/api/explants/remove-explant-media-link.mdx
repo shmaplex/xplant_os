@@ -25,14 +25,11 @@ curl -X DELETE https://app.xplantpro.com/api/v1/explants/7c1d9e2a-3b4f-4a5c-8d6e
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/explants/7c1d9e2a-3b4f-4a5c-8d6e-1f2a3b4c5d6e/media-links/4b8e1f27-9c3a-4d6e-b2f5-0a7c9e1d3b58", {
-  method: "DELETE",
-  headers: { Authorization: `Bearer ${process.env.XPLANT_API_KEY}` },
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const removed = body.data;
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const removed = await client.explants.removeMediaLink("7c1d9e2a-3b4f-4a5c-8d6e-1f2a3b4c5d6e", "4b8e1f27-9c3a-4d6e-b2f5-0a7c9e1d3b58");
 ```
 
 ```python tab="Python" tab-group="lang"

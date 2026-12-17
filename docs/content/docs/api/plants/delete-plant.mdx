@@ -38,18 +38,14 @@ curl -X DELETE https://app.xplantpro.com/api/v1/plants/0b8e2f4c-6a1d-4c3e-9f7a-2
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/plants/0b8e2f4c-6a1d-4c3e-9f7a-2d5b8c1e4a90", {
-  method: "DELETE",
-  headers: {
-    Authorization: `Bearer ${process.env.XPLANT_API_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ reason: "Mother plant lost" }),
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const deleted = body.data;
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const deleted = await client.plants.delete(
+  "0b8e2f4c-6a1d-4c3e-9f7a-2d5b8c1e4a90",
+  { reason: "Mother plant lost" },
+);
 ```
 
 ```python tab="Python" tab-group="lang"

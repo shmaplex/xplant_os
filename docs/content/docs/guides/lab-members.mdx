@@ -10,6 +10,14 @@ curl https://app.xplantpro.com/api/v1/members \
   -H "Authorization: Bearer $XPLANT_API_KEY"
 ```
 
+```js tab="JavaScript" tab-group="lang"
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const members = await client.members.list();
+```
+
 ```python tab="Python" tab-group="lang"
 import os
 import requests

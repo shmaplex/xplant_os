@@ -4,6 +4,6 @@
  */
 export const latestRelease = {
   label: "New",
-  text: "SDK 0.7.0: close SOP runs, page their evidence, pace by rate limit",
+  text: "SDK 0.8.0: every endpoint, with deletes, crosses and custom fields",
   href: "/docs/whats-new",
 };

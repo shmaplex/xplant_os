@@ -32,18 +32,14 @@ curl -X POST https://app.xplantpro.com/api/v1/crosses/3f5a7c9e-1b3d-4f5a-8c7e-9b
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/crosses/3f5a7c9e-1b3d-4f5a-8c7e-9b1d3f5a7c9e/progeny", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${process.env.XPLANT_API_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ plant_id: "2f7c4b90-1a6e-4d3b-8c5f-7e9a0b2d4c61" }),
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const cross = body.data;
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const cross = await client.crosses.linkProgeny(
+  "3f5a7c9e-1b3d-4f5a-8c7e-9b1d3f5a7c9e",
+  "2f7c4b90-1a6e-4d3b-8c5f-7e9a0b2d4c61", // the plant sown from the cross
+);
 ```
 
 ```python tab="Python" tab-group="lang"

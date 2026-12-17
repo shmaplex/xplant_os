@@ -24,14 +24,11 @@ curl "https://app.xplantpro.com/api/v1/custom-field-definitions?entity_type=expl
 ```
 
 ```js tab="JavaScript" tab-group="lang"
-// Not in @shmaplex/xplant-sdk yet, so this uses fetch directly.
-const res = await fetch("https://app.xplantpro.com/api/v1/custom-field-definitions?entity_type=explant", {
-  method: "GET",
-  headers: { Authorization: `Bearer ${process.env.XPLANT_API_KEY}` },
-});
-const body = await res.json();
-if (!body.ok) throw new Error(`${res.status} ${body.code}: ${body.error}`);
-const definitions = body.data;
+import { XPlantClient } from "@shmaplex/xplant-sdk";
+
+const client = new XPlantClient({ apiKey: process.env.XPLANT_API_KEY });
+
+const definitions = await client.customFieldDefinitions.list({ entity_type: "explant" });
 ```
 
 ```python tab="Python" tab-group="lang"
