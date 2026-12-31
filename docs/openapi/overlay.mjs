@@ -315,7 +315,7 @@ export const overlay = {
     },
     sdk: "const transfer = await client.transfers.create($BODY);",
     notes:
-      "Give exactly one of `plant_id` or `explant_id`. The transfer cycle counts up from the record's history unless you pass `transfer_cycle` yourself.",
+      "Give exactly one of `plant_id` or `explant_id`. Unless you pass `transfer_cycle` yourself, a plant's transfer takes one more than its highest cycle, and an explant's takes the number of days it has been transferred on, so several transfers on one day are one cycle.",
   },
   "GET /api/v1/stages": {
     slug: "list-stages",

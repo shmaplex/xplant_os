@@ -5,6 +5,16 @@ description: Recent changes to the xPlant API and the JavaScript SDK, newest fir
 
 Changes to the v1 API are additive or clearly flagged here. Each endpoint's page always reflects the API as it runs in production.
 
+## December 31, 2026
+
+**Changes to an explant's media are in its history.** Adding, changing or removing a medium on an explant (plant count, vessel count, next work date, growth-regulator concentration, your own fields) now adds an event with the old and new values, whether the change was made in xPlant, by an import or through the API. The same events go to your webhooks. Changes made before this release were not recorded. See [Pull change history](/docs/guides/change-history#changes-to-an-explants-media).
+
+**`current_count` follows the media.** When a medium's plant count changes and the explant's total equalled the sum of its media, the total moves with it. A total set to something else stays as it is. See [Record a culture line on a medium](/docs/guides/media-links).
+
+**Transfers name their medium.** Send `media_recipe_id` when you [record an explant's transfer](/docs/api/transfers-and-stages/create-transfer), and read it back. SDK 0.8.0 does not have this field in its types yet.
+
+**Several transfers of an explant on one day are one cycle.** When you leave `transfer_cycle` out, an explant's transfer takes the number of its day instead of one more than the highest. Plants are unchanged.
+
 ## December 17, 2026
 
 **SDK 0.8.0 covers every endpoint in the API.** It adds the calls for everything listed under December 15:

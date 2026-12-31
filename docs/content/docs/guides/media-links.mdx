@@ -108,6 +108,12 @@ const changed = await client.explants.updateMediaLink(explantId, link.id, {
 });
 ```
 
+The change is kept in the explant's history with the old and new values. See [Pull change history](/docs/guides/change-history#changes-to-an-explants-media).
+
+## The explant's total
+
+`current_count` on the explant follows the plant counts of its media: when one changes, or a medium is added or removed, the total moves by the same amount. It does so only when the total equalled the sum of the counted media just before. A total set to something else is left alone.
+
 ## Your own per-medium fields
 
 A rating that differs for each medium a culture is on is the typical case. To use one:

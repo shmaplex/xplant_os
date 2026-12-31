@@ -11,6 +11,25 @@ Every change to a plant or explant is kept as an event: edits, transfers, stage 
 
 A transfer or a stage move adds a `transfer` or `stage_change` event whether it was recorded in xPlant or through the API ([Record transfers and stages](/docs/guides/transfers-and-stages)). Writing the event is best effort: the transfer or stage move is saved even if its event could not be, so treat the feed as a feed of changes and not as the record itself. To be told as they happen instead of polling, see [Webhooks](/docs/guides/webhooks).
 
+## Changes to an explant's media
+
+Adding, changing or removing a medium on an explant is in the explant's history too, however it was made. An `update` event's payload carries `changes`, each field with its old and new value, and names the medium:
+
+```json
+{
+  "medium": "MS + BAP",
+  "media_recipe_id": "59373e79-cc14-45f1-9939-726b6848339f",
+  "link_id": "df472247-c591-4c4a-ae56-2b07bad0c9ab",
+  "source": "api",
+  "changes": {
+    "plantlet_count": { "from": 12, "to": 15 },
+    "next_work_date": { "from": "2027-01-20", "to": "2027-02-03" }
+  }
+}
+```
+
+When the explant's `current_count` moves with its media, that is an event of its own, with the reason `Follows its media`. Changes to media made before December 31, 2026 were not recorded.
+
 ## How it works
 
 - `entity` is required: `plant` or `explant`. They're separate histories, so pull each one on its own.
