@@ -72,7 +72,7 @@ events = body["data"]
 | `event_type` | string | Yes | What happened — for example `transfer`, `stage_change`, `contamination`, `observation` or `label_print`. New kinds can appear; treat one you do not recognise as informational. |
 | `event_time` | string | Yes | When it happened in the lab, as an ISO 8601 timestamp. |
 | `recorded_by` | string \| null (uuid) | Yes | The workspace member who recorded it, when known. |
-| `payload` | any | Yes | The event's details, as a JSON value whose fields depend on `event_type` — a transfer, for example, carries its cycle, locations and vessel counts. Can be null. |
+| `payload` | any | Yes | The event's details, as a JSON value whose fields depend on `event_type` — a transfer, for example, carries its cycle, locations and vessel counts. An `update` carries `changes`: each field that moved, with `from` and `to`. When a culture's medium changed, it also names the medium in `link_id`, `media_recipe_id` and `medium`, and how the change was made in `source`. Can be null. |
 | `created_at` | string | Yes | When xPlant recorded the event. Pass the newest one you hold back as `since`. |
 
 ```json title="Response"

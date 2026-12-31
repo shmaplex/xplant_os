@@ -31938,7 +31938,8 @@
                         "hood": "Hood 2"
                       },
                       "plantlet_count": 48,
-                      "observed_vessel_count": 12
+                      "observed_vessel_count": 12,
+                      "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c"
                     }
                   ],
                   "meta": {
@@ -32236,7 +32237,7 @@
           "Transfers"
         ],
         "summary": "Record a transfer",
-        "description": "Records a transfer — a subculture onto fresh media — for one plant or explant. Send exactly one of `plant_id` or `explant_id`. Everything else is optional: the date defaults to today and the cycle to the next one in the record's history.\n\nA transfer is recorded as `completed`: work that has been done, which xPlant counts when it works out when a culture was last transferred and which cultures are due. Send `status: \"pending\"` to record one that is planned instead.\n\nThe transfer is added to the plant's or explant's history, as one recorded in xPlant is: `GET /api/v1/events` returns it as a `transfer` event.\n\nFill in the fields your lab has added to transfers with `custom_fields`. They are checked against your lab's field list exactly as the transfer form in xPlant checks them, so a key the lab has not defined, or a value of the wrong kind, is refused before anything is saved.\n\nOn an explant transfer, record what was counted with `plantlet_count` and `observed_vessel_count`. Both are kept on the transfer and in the explant's history. A plant transfer takes neither.\n\nA field this operation does not take is refused, named in `error`.\n\nSend an `Idempotency-Key` when you might retry: a repeated transfer would also advance the cycle twice.",
+        "description": "Records a transfer — a subculture onto fresh media — for one plant or explant. Send exactly one of `plant_id` or `explant_id`. Everything else is optional: the date defaults to today and the cycle to the next one in the record's history.\n\nA transfer is recorded as `completed`: work that has been done, which xPlant counts when it works out when a culture was last transferred and which cultures are due. Send `status: \"pending\"` to record one that is planned instead.\n\nThe transfer is added to the plant's or explant's history, as one recorded in xPlant is: `GET /api/v1/events` returns it as a `transfer` event.\n\nFill in the fields your lab has added to transfers with `custom_fields`. They are checked against your lab's field list exactly as the transfer form in xPlant checks them, so a key the lab has not defined, or a value of the wrong kind, is refused before anything is saved.\n\nOn an explant transfer, record what was counted with `plantlet_count` and `observed_vessel_count`. Both are kept on the transfer and in the explant's history. Say which medium it went onto with `media_recipe_id`. A plant transfer takes none of the three.\n\nA field this operation does not take is refused, named in `error`.\n\nSend an `Idempotency-Key` when you might retry: a repeated transfer would also advance the cycle twice.",
         "security": [
           {
             "bearerAuth": []
@@ -32288,7 +32289,7 @@
                   "transfer_cycle": {
                     "type": "integer",
                     "minimum": 1,
-                    "description": "Which subculture this is for the plant or explant — 1 for the first. Defaults to one more than the highest cycle already recorded for it."
+                    "description": "Which subculture this is for the plant or explant — 1 for the first. For a plant it defaults to one more than the highest cycle already recorded. For an explant it defaults to the number of days with a transfer up to `transfer_date`, so several transfers of one culture on one day are one cycle."
                   },
                   "notes": {
                     "type": "string",
@@ -32301,6 +32302,14 @@
                       "pending"
                     ],
                     "description": "`completed`, the default, records a transfer that has been done. `pending` records one planned for `transfer_date`; it is not counted as done until someone marks it completed in xPlant."
+                  },
+                  "media_recipe_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "The medium the culture went onto, as a recipe id from `GET /api/v1/media-recipes`: one of your lab's, or a published one. It is kept on the transfer. It does not add or change the culture's media links. Explant transfers only."
                   },
                   "plantlet_count": {
                     "type": [
@@ -32357,7 +32366,8 @@
                   "hood": "Hood 2"
                 },
                 "plantlet_count": 48,
-                "observed_vessel_count": 12
+                "observed_vessel_count": 12,
+                "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c"
               }
             }
           }
@@ -32400,7 +32410,8 @@
                       "hood": "Hood 2"
                     },
                     "plantlet_count": 48,
-                    "observed_vessel_count": 12
+                    "observed_vessel_count": 12,
+                    "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c"
                   }
                 }
               }
@@ -32642,7 +32653,7 @@
             }
           },
           "422": {
-            "description": "`VALIDATION_ERROR` — The `Idempotency-Key` header is malformed.\n\n`VALIDATION_ERROR` — A field failed validation, or neither or both of `plant_id` and `explant_id` were sent. `error` names the first problem, for example `transfer_cycle: Number must be greater than or equal to 1`.\n\n`VALIDATION_ERROR` — `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count` or `observed_vessel_count` was sent for a plant transfer. `error` names the field.",
+            "description": "`VALIDATION_ERROR` — The `Idempotency-Key` header is malformed.\n\n`VALIDATION_ERROR` — A field failed validation, or neither or both of `plant_id` and `explant_id` were sent. `error` names the first problem, for example `transfer_cycle: Number must be greater than or equal to 1`.\n\n`VALIDATION_ERROR` — `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count`, `observed_vessel_count` or `media_recipe_id` was sent for a plant transfer. `error` names the field.\n\n`VALIDATION_ERROR` — `media_recipe_id` is not a recipe your lab can use. The transfer is not saved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32676,7 +32687,11 @@
               },
               {
                 "code": "VALIDATION_ERROR",
-                "when": "`custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count` or `observed_vessel_count` was sent for a plant transfer. `error` names the field."
+                "when": "`custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count`, `observed_vessel_count` or `media_recipe_id` was sent for a plant transfer. `error` names the field."
+              },
+              {
+                "code": "VALIDATION_ERROR",
+                "when": "`media_recipe_id` is not a recipe your lab can use. The transfer is not saved."
               }
             ],
             "headers": {
@@ -33364,7 +33379,7 @@
             "description": "The workspace member who recorded it, when known."
           },
           "payload": {
-            "description": "The event's details, as a JSON value whose fields depend on `event_type` — a transfer, for example, carries its cycle, locations and vessel counts. Can be null."
+            "description": "The event's details, as a JSON value whose fields depend on `event_type` — a transfer, for example, carries its cycle, locations and vessel counts. An `update` carries `changes`: each field that moved, with `from` and `to`. When a culture's medium changed, it also names the medium in `link_id`, `media_recipe_id` and `medium`, and how the change was made in `source`. Can be null."
           },
           "created_at": {
             "type": "string",
@@ -36672,6 +36687,14 @@
               "null"
             ],
             "description": "Vessels counted at the transfer. Null when none was recorded, and always on a plant transfer."
+          },
+          "media_recipe_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The medium the culture went onto. Null when none was recorded, and always on a plant transfer."
           }
         },
         "required": [
@@ -36687,7 +36710,8 @@
           "created_at",
           "custom_fields",
           "plantlet_count",
-          "observed_vessel_count"
+          "observed_vessel_count",
+          "media_recipe_id"
         ]
       },
       "Workspace": {
@@ -36747,6 +36771,6 @@
   },
   "x-docs-source": {
     "ref": "origin/main",
-    "commit": "4110cfd64"
+    "commit": "802700840"
   }
 }

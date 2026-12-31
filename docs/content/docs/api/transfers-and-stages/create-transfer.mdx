@@ -12,7 +12,7 @@ The transfer is added to the plant's or explant's history, as one recorded in xP
 
 Fill in the fields your lab has added to transfers with `custom_fields`. They are checked against your lab's field list exactly as the transfer form in xPlant checks them, so a key the lab has not defined, or a value of the wrong kind, is refused before anything is saved.
 
-On an explant transfer, record what was counted with `plantlet_count` and `observed_vessel_count`. Both are kept on the transfer and in the explant's history. A plant transfer takes neither.
+On an explant transfer, record what was counted with `plantlet_count` and `observed_vessel_count`. Both are kept on the transfer and in the explant's history. Say which medium it went onto with `media_recipe_id`. A plant transfer takes none of the three.
 
 A field this operation does not take is refused, named in `error`.
 
@@ -35,9 +35,10 @@ Send an `Idempotency-Key` header to make retries safe: a repeat with the same ke
 | `transfer_date` | string | No | The day the transfer was done, such as `2026-09-24`. xPlant treats it as a calendar day, so send the day itself. A full ISO 8601 timestamp is also accepted, but it is kept as the moment it names and its day is then read in UTC: `2026-09-26T08:00:00+09:00` is recorded on 25 September. Defaults to today (UTC). |
 | `from_location` | string | No | Where the culture was before the transfer, in your lab's own words — a room, shelf or hood. Up to 200 characters. |
 | `to_location` | string | No | Where the culture went. Up to 200 characters. |
-| `transfer_cycle` | integer | No | Which subculture this is for the plant or explant — 1 for the first. Defaults to one more than the highest cycle already recorded for it. At least 1. |
+| `transfer_cycle` | integer | No | Which subculture this is for the plant or explant — 1 for the first. For a plant it defaults to one more than the highest cycle already recorded. For an explant it defaults to the number of days with a transfer up to `transfer_date`, so several transfers of one culture on one day are one cycle. At least 1. |
 | `notes` | string | No | Up to 5000 characters. |
 | `status` | `"completed"` \| `"pending"` | No | `completed`, the default, records a transfer that has been done. `pending` records one planned for `transfer_date`; it is not counted as done until someone marks it completed in xPlant. |
+| `media_recipe_id` | string \| null (uuid) | No | The medium the culture went onto, as a recipe id from `GET /api/v1/media-recipes`: one of your lab's, or a published one. It is kept on the transfer. It does not add or change the culture's media links. Explant transfers only. |
 | `plantlet_count` | integer \| null | No | How many plantlets were counted at this transfer. A whole number, 0 or more. Explant transfers only. From 0 to 1000000. |
 | `observed_vessel_count` | integer \| null | No | How many vessels the culture was in, as counted at this transfer. A whole number, 0 or more. Recording it creates no new cultures. Explant transfers only. From 0 to 1000000. |
 | `custom_fields` | object \| null | No | Values for the fields your lab has added to transfers, keyed by field key — for example `{ "vessel_lot": "LOT-2291" }`. Each value must suit its field: text, a number, `true` or `false`, a date (stored as `YYYY-MM-DD`), or one of a list field's options. `null` leaves a field empty. A key your lab has not defined is refused, and the values may total at most 10,000 bytes. Explant transfers only: a plant transfer takes no custom fields. |
@@ -59,7 +60,8 @@ curl -X POST https://app.xplantpro.com/api/v1/transfers \
       "hood": "Hood 2"
     },
     "plantlet_count": 48,
-    "observed_vessel_count": 12
+    "observed_vessel_count": 12,
+    "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c"
   }'
 ```
 
@@ -77,6 +79,7 @@ const transfer = await client.transfers.create({
   custom_fields: { vessel_lot: "LOT-2291", hood: "Hood 2" },
   plantlet_count: 48,
   observed_vessel_count: 12,
+  media_recipe_id: "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c",
 });
 ```
 
@@ -96,6 +99,7 @@ resp = requests.post(
         "custom_fields": {"vessel_lot": "LOT-2291", "hood": "Hood 2"},
         "plantlet_count": 48,
         "observed_vessel_count": 12,
+        "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c",
     },
     timeout=10,
 )
@@ -124,6 +128,7 @@ transfer = body["data"]
 | `custom_fields` | object | Yes | Your lab's own fields on this transfer, keyed by field key. Always an object: `{}` when none were filled in, and always `{}` on a plant transfer. |
 | `plantlet_count` | integer \| null | Yes | Plantlets counted at the transfer. Null when none was recorded, and always on a plant transfer. |
 | `observed_vessel_count` | integer \| null | Yes | Vessels counted at the transfer. Null when none was recorded, and always on a plant transfer. |
+| `media_recipe_id` | string \| null (uuid) | Yes | The medium the culture went onto. Null when none was recorded, and always on a plant transfer. |
 
 ```json title="Response"
 {
@@ -144,7 +149,8 @@ transfer = body["data"]
       "hood": "Hood 2"
     },
     "plantlet_count": 48,
-    "observed_vessel_count": 12
+    "observed_vessel_count": 12,
+    "media_recipe_id": "4b1f6c2e-7a3d-4e58-9c0b-2d6e8f1a3b5c"
   }
 }
 ```
@@ -170,7 +176,8 @@ transfer = body["data"]
 | `409` | `IDEMPOTENCY_IN_FLIGHT` | A request with this `Idempotency-Key` is still being processed; retry after `Retry-After` seconds. |
 | `422` | `VALIDATION_ERROR` | The `Idempotency-Key` header is malformed. |
 | `422` | `VALIDATION_ERROR` | A field failed validation, or neither or both of `plant_id` and `explant_id` were sent. `error` names the first problem, for example `transfer_cycle: Number must be greater than or equal to 1`. |
-| `422` | `VALIDATION_ERROR` | `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count` or `observed_vessel_count` was sent for a plant transfer. `error` names the field. |
+| `422` | `VALIDATION_ERROR` | `custom_fields` names a field your lab has not defined, gives a field a value of the wrong kind, or was sent for a plant transfer, or `plantlet_count`, `observed_vessel_count` or `media_recipe_id` was sent for a plant transfer. `error` names the field. |
+| `422` | `VALIDATION_ERROR` | `media_recipe_id` is not a recipe your lab can use. The transfer is not saved. |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests for this key, device token or workspace. Wait `Retry-After` seconds. |
 | `500` | `TRANSFER_CREATE_FAILED` | The transfer could not be saved. Retry with the same `Idempotency-Key`. |
 
